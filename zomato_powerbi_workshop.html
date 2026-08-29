@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zomato Power BI Workshop</title>
+<style>
+  :root {
+    --red: #e23744;
+    --red-dark: #b52b36;
+    --orange: #f17a2f;
+    --orange-light: #fdf0e6;
+    --bg: #faf9f8;
+    --sidebar-bg: #1a1a1a;
+    --sidebar-text: #d4d4d4;
+    --sidebar-active: #e23744;
+    --card: #ffffff;
+    --border: #e8e3dd;
+    --text: #1c1c1c;
+    --muted: #6b6b6b;
+    --code-bg: #1e1e2e;
+    --code-text: #cdd6f4;
+    --accent-blue: #4a9eff;
+    --accent-green: #40c47c;
+    --tag-bg: #fff0f1;
+    --tag-text: #e23744;
+    --sidebar-w: 260px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--sidebar-bg);
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    transition: transform .3s ease;
+  }
+
+  .sidebar-brand {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid #333;
+  }
+  .sidebar-brand .logo-badge {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: .5px;
+    margin-bottom: 8px;
+  }
+  .sidebar-brand h2 {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .sidebar-brand p {
+    color: #888;
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  .sidebar-nav { padding: 10px 0; flex: 1; }
+
+  .nav-section-label {
+    color: #555;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 14px 18px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: all .15s;
+    cursor: pointer;
+  }
+  .nav-item:hover { background: #2a2a2a; color: #fff; }
+  .nav-item.active { background: #2a2a2a; color: #fff; border-left-color: var(--red); }
+  .nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .sidebar-time {
+    padding: 14px 18px;
+    border-top: 1px solid #333;
+    background: #111;
+  }
+  .sidebar-time p { color: #555; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .time-slots { display: flex; flex-direction: column; gap: 4px; }
+  .time-slot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #888;
+  }
+  .time-slot span:last-child { color: var(--orange); }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .topbar-meta { font-size: 12px; color: var(--muted); display: flex; gap: 16px; }
+  .topbar-meta span { display: flex; align-items: center; gap: 4px; }
+
+  #menu-toggle {
+    display: none;
+    background: none; border: none;
+    font-size: 20px; cursor: pointer; color: var(--text);
+  }
+
+  /* ── CONTENT ── */
+  .content { padding: 32px; max-width: 960px; }
+
+  /* hero */
+  .workshop-hero {
+    background: linear-gradient(135deg, var(--red) 0%, #c0392b 60%, #922b21 100%);
+    border-radius: 16px;
+    padding: 36px 40px;
+    color: #fff;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .workshop-hero::after {
+    content: '🍽️';
+    position: absolute;
+    right: 32px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 72px;
+    opacity: .15;
+  }
+  .workshop-hero .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: .75;
+    margin-bottom: 10px;
+  }
+  .workshop-hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+  .workshop-hero p { font-size: 14px; opacity: .85; max-width: 520px; line-height: 1.6; }
+  .hero-pills { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .hero-pill {
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.3);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+
+  /* section */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+    transition: background .15s;
+  }
+  .section-header:hover { background: #fafafa; }
+  .section-header.open { border-bottom-color: var(--border); }
+
+  .section-header-left { display: flex; align-items: center; gap: 14px; }
+  .section-num {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+    background: var(--red);
+    color: #fff;
+  }
+  .section-num.orange { background: var(--orange); }
+  .section-num.blue { background: #4a9eff; }
+  .section-num.green { background: #40c47c; }
+  .section-num.purple { background: #9b59b6; }
+  .section-num.teal { background: #1abc9c; }
+  .section-num.gray { background: #6b6b6b; }
+
+  .section-title { font-size: 15px; font-weight: 700; }
+  .section-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .section-toggle { font-size: 18px; color: var(--muted); transition: transform .2s; }
+  .section-toggle.open { transform: rotate(180deg); }
+
+  .section-body { padding: 24px; display: none; }
+  .section-body.open { display: block; }
+
+  /* typography inside sections */
+  .section-body h3 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--red);
+    margin: 22px 0 10px;
+  }
+  .section-body h3:first-child { margin-top: 0; }
+
+  .section-body h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 16px 0 6px;
+  }
+
+  .section-body p { font-size: 14px; line-height: 1.7; color: #333; margin-bottom: 10px; }
+  .section-body ul { padding-left: 18px; margin-bottom: 10px; }
+  .section-body li { font-size: 14px; line-height: 1.7; color: #333; margin-bottom: 4px; }
+
+  /* tags */
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin: 2px;
+  }
+  .tag.blue { background: #e8f2ff; color: #2563eb; }
+  .tag.green { background: #e8faf3; color: #16a34a; }
+  .tag.orange { background: #fff4e8; color: #c2410c; }
+  .tag.gray { background: #f3f3f3; color: #555; }
+
+  /* code block */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0 18px;
+    font-size: 13px;
+  }
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background: #2a2a3e;
+    border-bottom: 1px solid #3a3a50;
+  }
+  .code-lang {
+    color: #89b4fa;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .copy-btn {
+    background: none;
+    border: 1px solid #444;
+    color: #888;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { border-color: #888; color: #ccc; }
+  pre {
+    padding: 16px;
+    overflow-x: auto;
+    color: var(--code-text);
+    line-height: 1.6;
+  }
+  .kw { color: #cba6f7; }
+  .fn { color: #89b4fa; }
+  .str { color: #a6e3a1; }
+  .cm { color: #6c7086; font-style: italic; }
+  .num { color: #fab387; }
+
+  /* info boxes */
+  .info-box {
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .info-box .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .info-box.tip { background: #f0fdf4; border-left: 4px solid #40c47c; }
+  .info-box.note { background: #eff6ff; border-left: 4px solid #4a9eff; }
+  .info-box.warn { background: #fffbeb; border-left: 4px solid #f59e0b; }
+
+  /* table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  .data-table th {
+    background: #f5f5f5;
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .data-table td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .data-table tr:hover td { background: #fafafa; }
+
+  /* step cards */
+  .steps { display: flex; flex-direction: column; gap: 14px; margin: 12px 0; }
+  .step-card {
+    display: flex;
+    gap: 14px;
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    align-items: flex-start;
+  }
+  .step-n {
+    width: 28px; height: 28px;
+    background: var(--red);
+    color: #fff;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .step-n.orange { background: var(--orange); }
+  .step-content h5 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .step-content p { font-size: 13px; color: #555; line-height: 1.6; margin: 0; }
+
+  /* visual cards */
+  .visual-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .visual-card-header {
+    background: linear-gradient(90deg, var(--red) 0%, var(--orange) 100%);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .visual-type-badge {
+    background: rgba(255,255,255,.2);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .visual-card-body { padding: 16px; background: #fff; }
+  .field-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .field-label { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 70px; }
+
+  /* timeline */
+  .timeline { position: relative; padding-left: 30px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .tl-item { position: relative; margin-bottom: 22px; }
+  .tl-dot {
+    position: absolute;
+    left: -26px; top: 4px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px var(--red);
+  }
+  .tl-dot.orange { background: var(--orange); box-shadow: 0 0 0 2px var(--orange); }
+  .tl-dot.green { background: #40c47c; box-shadow: 0 0 0 2px #40c47c; }
+  .tl-dot.blue { background: #4a9eff; box-shadow: 0 0 0 2px #4a9eff; }
+  .tl-time { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .tl-title { font-size: 15px; font-weight: 700; margin: 3px 0 6px; }
+  .tl-body { font-size: 13px; color: #555; line-height: 1.6; }
+
+  /* checklist */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .check-box.done { background: var(--accent-green); border-color: var(--accent-green); color: #fff; font-size: 12px; }
+
+  /* divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* dax section */
+  .dax-group {
+    background: #fff8f8;
+    border: 1px solid #fde0e0;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .dax-group h4 { color: var(--red-dark); margin-bottom: 8px; font-size: 14px; }
+  .dax-meta {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #menu-toggle { display: block; }
+    .content { padding: 16px; }
+    .workshop-hero { padding: 24px 20px; }
+    .workshop-hero h1 { font-size: 20px; }
+    .topbar { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-badge">ZOMATO</div>
+    <h2>Power BI Workshop</h2>
+    <p>3-Hour Hands-On Guide</p>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Workshop Sections</div>
+    <a class="nav-item active" onclick="scrollTo('s0')"><span class="nav-icon">🎯</span> Overview</a>
+    <a class="nav-item" onclick="scrollTo('s1')"><span class="nav-icon">📊</span> Dataset</a>
+    <a class="nav-item" onclick="scrollTo('s2')"><span class="nav-icon">🔧</span> Power Query <span class="nav-badge">8 Steps</span></a>
+    <a class="nav-item" onclick="scrollTo('s3')"><span class="nav-icon">🔗</span> Data Model</a>
+    <a class="nav-item" onclick="scrollTo('s4')"><span class="nav-icon">📐</span> DAX <span class="nav-badge">10+</span></a>
+    <a class="nav-item" onclick="scrollTo('s5')"><span class="nav-icon">📈</span> Visuals <span class="nav-badge">12</span></a>
+    <a class="nav-item" onclick="scrollTo('s6')"><span class="nav-icon">🎨</span> Dashboard Design</a>
+    <a class="nav-item" onclick="scrollTo('s7')"><span class="nav-icon">⏱️</span> 3-Hour Timeline</a>
+    <a class="nav-item" onclick="scrollTo('s8')"><span class="nav-icon">✅</span> Project Checklist</a>
+  </div>
+  <div class="sidebar-time">
+    <p>Workshop Schedule</p>
+    <div class="time-slots">
+      <div class="time-slot"><span>Data + Power Query</span><span>0:00 – 0:45</span></div>
+      <div class="time-slot"><span>Modeling + DAX</span><span>0:45 – 1:30</span></div>
+      <div class="time-slot"><span>Visuals Page 1</span><span>1:30 – 2:00</span></div>
+      <div class="time-slot"><span>Visuals Pages 2–3</span><span>2:00 – 2:35</span></div>
+      <div class="time-slot"><span>Design + Recap</span><span>2:35 – 3:00</span></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <button id="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    <div class="topbar-title">Zomato Restaurant Analytics — Power BI Workshop</div>
+    <div class="topbar-meta">
+      <span>⏱️ 3 Hours</span>
+      <span>👥 Beginner</span>
+      <span>📁 1 Dataset</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- HERO -->
+    <div class="workshop-hero" id="s0">
+      <div class="eyebrow">Power BI · Hands-On Workshop</div>
+      <h1>Zomato Restaurant<br>Analytics Dashboard</h1>
+      <p>In this 3-hour workshop you will load, clean, model, and visualize real Zomato restaurant data to build a 3-page professional Power BI dashboard — completely from scratch.</p>
+      <div class="hero-pills">
+        <span class="hero-pill">9,551 Rows</span>
+        <span class="hero-pill">21 Columns</span>
+        <span class="hero-pill">15 Countries</span>
+        <span class="hero-pill">3 Dashboard Pages</span>
+        <span class="hero-pill">10+ DAX Formulas</span>
+      </div>
+    </div>
+
+    <!-- S1 — OVERVIEW -->
+    <div class="section">
+      <div class="section-header open" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num">01</div>
+          <div>
+            <div class="section-title">Project Overview</div>
+            <div class="section-sub">What we will build and what the final dashboard contains</div>
+          </div>
+        </div>
+        <div class="section-toggle open">▼</div>
+      </div>
+      <div class="section-body open">
+        <h3>What We Are Building</h3>
+        <p>A 3-page interactive Power BI dashboard built on a real Zomato dataset containing <strong>9,551 restaurants</strong> from <strong>15 countries</strong> and <strong>141 cities</strong>. The finished report lets viewers filter by Country, City, and Cuisine and explore restaurant performance at a glance.</p>
+
+        <h3>The Three Dashboard Pages</h3>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n">1</div>
+            <div class="step-content">
+              <h5>Executive Dashboard</h5>
+              <p>Top-level KPI cards (Total Rating, Total Cost, Restaurant Count, Cities, Countries, Votes) + bar chart by Country + donut chart by Online Delivery + bar chart by City + bar chart by Rating Bucket. Country / City / Cuisine slicers on the left.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">2</div>
+            <div class="step-content">
+              <h5>Customer &amp; Restaurant Insights</h5>
+              <p>KPI cards (Aggregate Rating, Avg Price Range, Restaurants Rated 4+, Avg Votes) + restaurant name/city/country table + treemap by Cuisines + scatter plot Cost vs Rating + donut chart by Table Booking + bar chart by Price Category.</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">3</div>
+            <div class="step-content">
+              <h5>Geographical &amp; Market Analysis</h5>
+              <p>KPI cards (Avg Cost, Locality Count, Total Countries, Max Votes) + map visual (Global Restaurant Distribution) + country summary table + bar chart Top Countries by Avg Rating + bar chart Top Localities by Restaurant Count + bar chart Avg Cost by Country.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2 — DATASET -->
+    <div class="section" id="s1">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num orange">02</div>
+          <div>
+            <div class="section-title">Dataset Understanding</div>
+            <div class="section-sub">File: zomato.csv — 9,551 rows × 21 columns</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <h3>How to Load the File</h3>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n orange">1</div>
+            <div class="step-content">
+              <h5>Open Power BI Desktop → Get Data → Text/CSV</h5>
+              <p>Navigate to the downloaded <strong>zomato.csv</strong> file. Click <em>Load</em> first to preview, then click <em>Transform Data</em> to open Power Query Editor.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>Column Reference Table</h3>
+        <table class="data-table">
+          <thead>
+            <tr><th>Column Name</th><th>Data Type</th><th>What It Means</th><th>Used For</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Restaurant ID</strong></td><td>Whole Number</td><td>Unique identifier for each restaurant</td><td>Count metric, relationships</td></tr>
+            <tr><td><strong>Restaurant Name</strong></td><td>Text</td><td>Name of the restaurant</td><td>Restaurant table, tooltips</td></tr>
+            <tr><td><strong>Country Code</strong></td><td>Whole Number</td><td>Numeric code; maps to a Country name</td><td>Needs a Country lookup table</td></tr>
+            <tr><td><strong>City</strong></td><td>Text</td><td>City where restaurant is located</td><td>Slicer, bar chart by City</td></tr>
+            <tr><td><strong>Address</strong></td><td>Text</td><td>Full address string</td><td>Not used in visuals</td></tr>
+            <tr><td><strong>Locality</strong></td><td>Text</td><td>Neighbourhood / area name</td><td>Top Localities chart, map</td></tr>
+            <tr><td><strong>Locality Verbose</strong></td><td>Text</td><td>Long form locality + city + city again</td><td>Drop/not needed</td></tr>
+            <tr><td><strong>Longitude</strong></td><td>Decimal Number</td><td>Geographic longitude</td><td>Map visual</td></tr>
+            <tr><td><strong>Latitude</strong></td><td>Decimal Number</td><td>Geographic latitude</td><td>Map visual</td></tr>
+            <tr><td><strong>Cuisines</strong></td><td>Text</td><td>Comma-separated cuisine types</td><td>Treemap, slicer</td></tr>
+            <tr><td><strong>Average Cost for two</strong></td><td>Whole Number</td><td>Avg meal cost for 2 people (local currency)</td><td>KPI, scatter plot, bar chart</td></tr>
+            <tr><td><strong>Currency</strong></td><td>Text</td><td>Local currency name</td><td>Not used in visuals (informational)</td></tr>
+            <tr><td><strong>Has Table booking</strong></td><td>Text (Yes/No)</td><td>Whether the restaurant takes reservations</td><td>Donut chart</td></tr>
+            <tr><td><strong>Has Online delivery</strong></td><td>Text (Yes/No)</td><td>Whether online delivery is available</td><td>Donut chart</td></tr>
+            <tr><td><strong>Is delivering now</strong></td><td>Text (Yes/No)</td><td>Snapshot of real-time delivery status</td><td>Drop (snapshot data)</td></tr>
+            <tr><td><strong>Switch to order menu</strong></td><td>Text (Yes/No)</td><td>Switch-to-order feature flag</td><td>Drop (not visualised)</td></tr>
+            <tr><td><strong>Price range</strong></td><td>Whole Number (1–4)</td><td>1=Cheap, 2=Moderate, 3=Expensive, 4=Very Expensive</td><td>Calculated column → Price_Category</td></tr>
+            <tr><td><strong>Aggregate rating</strong></td><td>Decimal Number</td><td>Overall rating out of 5</td><td>KPI, scatter, bar chart, calculated columns</td></tr>
+            <tr><td><strong>Rating color</strong></td><td>Text</td><td>Color code for rating display</td><td>Drop (redundant with Rating text)</td></tr>
+            <tr><td><strong>Rating text</strong></td><td>Text</td><td>Poor / Average / Good / Very Good / Excellent / Not rated</td><td>Rating_Bucket bar chart</td></tr>
+            <tr><td><strong>Votes</strong></td><td>Whole Number</td><td>Number of votes/reviews received</td><td>KPI (Sum, Avg, Max)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="info-box note">
+          <span class="icon">ℹ️</span>
+          <div><strong>Country Code needs a lookup table.</strong> The CSV has numeric country codes (e.g. 1 = India, 162 = Philippines). You will need a separate <em>Country</em> lookup table (provided below in the Data Model section) to display country names.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3 — POWER QUERY -->
+    <div class="section" id="s2">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num blue">03</div>
+          <div>
+            <div class="section-title">Data Cleaning — Power Query</div>
+            <div class="section-sub">8 essential cleaning steps for this dataset</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="info-box tip">
+          <span class="icon">💡</span>
+          <div><strong>How to open Power Query:</strong> After loading the CSV, click <em>Transform Data</em> in the ribbon. All steps below are done inside Power Query Editor before you click <em>Close &amp; Apply</em>.</div>
+        </div>
+
+        <h3>Step 1 — Remove Unnecessary Columns</h3>
+        <p>Right-click each column below and choose <em>Remove</em>. These columns are not used in any visual.</p>
+        <div>
+          <span class="tag gray">Address</span>
+          <span class="tag gray">Locality Verbose</span>
+          <span class="tag gray">Is delivering now</span>
+          <span class="tag gray">Switch to order menu</span>
+          <span class="tag gray">Rating color</span>
+          <span class="tag gray">Currency</span>
+        </div>
+        <div class="info-box note">
+          <span class="icon">ℹ️</span>
+          <div>Currency is removed because all amounts in the visuals are treated as numbers without currency conversion. Rating color is redundant since we have Rating text.</div>
+        </div>
+
+        <h3>Step 2 — Handle Missing Values in Cuisines</h3>
+        <p>The <strong>Cuisines</strong> column has 9 blank/null values. Replace them with a placeholder:</p>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n">1</div>
+            <div class="step-content"><p>Click the <em>Cuisines</em> column header → <em>Transform</em> tab → <em>Replace Values</em></p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">2</div>
+            <div class="step-content"><p>In <em>Value To Find</em>: leave blank (null). In <em>Replace With</em>: type <strong>Not Available</strong>. Click OK.</p></div>
+          </div>
+        </div>
+
+        <h3>Step 3 — Correct Data Types</h3>
+        <p>Select each column and set the correct type using the <em>Data Type</em> dropdown in the <em>Transform</em> tab:</p>
+        <table class="data-table">
+          <thead><tr><th>Column</th><th>Set Type To</th></tr></thead>
+          <tbody>
+            <tr><td>Restaurant ID</td><td>Whole Number</td></tr>
+            <tr><td>Country Code</td><td>Whole Number</td></tr>
+            <tr><td>Longitude</td><td>Decimal Number</td></tr>
+            <tr><td>Latitude</td><td>Decimal Number</td></tr>
+            <tr><td>Average Cost for two</td><td>Whole Number</td></tr>
+            <tr><td>Price range</td><td>Whole Number</td></tr>
+            <tr><td>Aggregate rating</td><td>Decimal Number</td></tr>
+            <tr><td>Votes</td><td>Whole Number</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Step 4 — Rename Columns for Clarity</h3>
+        <p>Double-click each column header to rename it to a cleaner label:</p>
+        <table class="data-table">
+          <thead><tr><th>Original Name</th><th>Rename To</th></tr></thead>
+          <tbody>
+            <tr><td>Average Cost for two</td><td>Avg_Cost_for_Two</td></tr>
+            <tr><td>Has Table booking</td><td>Has_Table_Booking</td></tr>
+            <tr><td>Has Online delivery</td><td>Has_Online_Delivery</td></tr>
+            <tr><td>Aggregate rating</td><td>Aggregate_Rating</td></tr>
+            <tr><td>Price range</td><td>Price_Range</td></tr>
+            <tr><td>Rating text</td><td>Rating_Text</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Step 5 — Check for Duplicates</h3>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n">1</div>
+            <div class="step-content"><p>Select the <em>Restaurant ID</em> column → <em>Home</em> tab → <em>Remove Rows</em> → <em>Remove Duplicates</em>. This ensures each restaurant appears only once.</p></div>
+          </div>
+        </div>
+        <div class="info-box tip">
+          <span class="icon">💡</span>
+          <div>The dataset is already clean — you likely won't find duplicates — but this step is good practice and should always be done.</div>
+        </div>
+
+        <h3>Step 6 — Verify Yes/No Columns</h3>
+        <p>Click the dropdown arrow on <strong>Has_Online_Delivery</strong> and <strong>Has_Table_Booking</strong>. Confirm only <em>Yes</em> and <em>No</em> values exist. No cleaning needed — but checking is important.</p>
+
+        <h3>Step 7 — Verify Rating_Text Values</h3>
+        <p>Click dropdown on <strong>Rating_Text</strong>. You should see exactly: <span class="tag">Poor</span><span class="tag">Average</span><span class="tag">Good</span><span class="tag">Very Good</span><span class="tag">Excellent</span><span class="tag">Not rated</span>. No inconsistencies in this dataset.</p>
+
+        <h3>Step 8 — Create Country Lookup Table (Manual)</h3>
+        <p>The CSV only has numeric Country Codes. Create a second query with country names:</p>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n">1</div>
+            <div class="step-content"><p>In Power Query: <em>Home → New Source → Enter Data</em>. A grid will appear.</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">2</div>
+            <div class="step-content"><p>Create two columns: <strong>Country_Code</strong> and <strong>Country_Name</strong>. Enter all 15 country codes and their names (see table below).</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">3</div>
+            <div class="step-content"><p>Name the query <strong>Country</strong> and click OK.</p></div>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Country_Code</th><th>Country_Name</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>India</td></tr>
+            <tr><td>14</td><td>Australia</td></tr>
+            <tr><td>30</td><td>Brazil</td></tr>
+            <tr><td>37</td><td>Canada</td></tr>
+            <tr><td>94</td><td>Indonesia</td></tr>
+            <tr><td>148</td><td>New Zealand</td></tr>
+            <tr><td>162</td><td>Philippines</td></tr>
+            <tr><td>166</td><td>Qatar</td></tr>
+            <tr><td>184</td><td>Singapore</td></tr>
+            <tr><td>189</td><td>South Africa</td></tr>
+            <tr><td>191</td><td>Sri Lanka</td></tr>
+            <tr><td>208</td><td>Turkey</td></tr>
+            <tr><td>214</td><td>UAE</td></tr>
+            <tr><td>215</td><td>United Kingdom</td></tr>
+            <tr><td>216</td><td>United States</td></tr>
+          </tbody>
+        </table>
+
+        <div class="info-box warn">
+          <span class="icon">⚠️</span>
+          <div><strong>After all steps:</strong> Click <em>Home → Close &amp; Apply</em> to load the cleaned data into Power BI. You will see both the main table and the Country lookup table in the Fields pane.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S4 — DATA MODEL -->
+    <div class="section" id="s3">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num green">04</div>
+          <div>
+            <div class="section-title">Data Model</div>
+            <div class="section-sub">Tables, relationships, and model setup</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <h3>Tables in the Model</h3>
+        <table class="data-table">
+          <thead><tr><th>Table Name</th><th>Rows</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><strong>zomato</strong> (main fact table)</td><td>9,551</td><td>Contains all restaurant-level data including ratings, cost, votes, location</td></tr>
+            <tr><td><strong>Country</strong> (lookup/dimension table)</td><td>15</td><td>Maps Country_Code numbers to readable Country_Name strings</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Creating the Relationship</h3>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n">1</div>
+            <div class="step-content"><p>Go to the <em>Model</em> view (click the diagram icon on the left panel in Power BI Desktop).</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">2</div>
+            <div class="step-content"><p>Drag <strong>Country Code</strong> from the <em>zomato</em> table and drop it onto <strong>Country_Code</strong> in the <em>Country</em> table.</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">3</div>
+            <div class="step-content"><p>The relationship dialog opens. Confirm: <em>Many-to-One (zomato → Country)</em> and Cross filter direction = <em>Single</em>. Click OK.</p></div>
+          </div>
+        </div>
+
+        <h3>Relationship Summary</h3>
+        <table class="data-table">
+          <thead><tr><th>From (Many)</th><th>To (One)</th><th>Key Column</th><th>Type</th><th>Cross-filter</th></tr></thead>
+          <tbody>
+            <tr><td>zomato[Country Code]</td><td>Country[Country_Code]</td><td>Country Code / Country_Code</td><td>Many-to-One</td><td>Single</td></tr>
+          </tbody>
+        </table>
+
+        <div class="info-box tip">
+          <span class="icon">💡</span>
+          <div><strong>Why this relationship matters:</strong> The <em>zomato</em> table has thousands of rows, each with a numeric country code. The <em>Country</em> table converts those numbers into readable names like "India" or "Philippines" for use in charts and slicers.</div>
+        </div>
+
+        <h3>Formatting Fields</h3>
+        <p>Go to the <em>Data</em> view and set these field properties to make visuals more readable:</p>
+        <table class="data-table">
+          <thead><tr><th>Field</th><th>Set Property</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Longitude</td><td>Data category</td><td>Longitude</td></tr>
+            <tr><td>Latitude</td><td>Data category</td><td>Latitude</td></tr>
+            <tr><td>City</td><td>Data category</td><td>City</td></tr>
+            <tr><td>Locality</td><td>Data category</td><td>Place</td></tr>
+          </tbody>
+        </table>
+        <div class="info-box note">
+          <span class="icon">ℹ️</span>
+          <div>Setting Longitude and Latitude data categories is required for the Map visual to plot restaurant locations correctly.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S5 — DAX -->
+    <div class="section" id="s4">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num" style="background:#9b59b6">05</div>
+          <div>
+            <div class="section-title">DAX — Calculated Columns &amp; Measures</div>
+            <div class="section-sub">Exact formulas with plain-language explanations</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="info-box note">
+          <span class="icon">ℹ️</span>
+          <div><strong>Calculated Columns</strong> add a new column to the table row by row. <strong>Measures</strong> are dynamic calculations that respond to slicers and filters. Both are written in DAX.</div>
+        </div>
+
+        <h3>Calculated Columns</h3>
+        <p>To create a calculated column: Go to <em>Data</em> view → select the <em>zomato</em> table → <em>Table tools → New column</em> → type the formula.</p>
+
+        <div class="dax-group">
+          <h4>1. Rating_Bucket</h4>
+          <div class="dax-meta">
+            <span class="tag blue">Calculated Column</span>
+            <span class="tag orange">Table: zomato</span>
+            <span class="tag">Used in: Bar Chart (Page 1)</span>
+          </div>
+          <p><strong>Purpose:</strong> Groups restaurants into named rating buckets based on the Rating_Text column, in a custom order that makes sense for a bar chart.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="cm">// In Data view → New Column</span>
+<span class="fn">Rating_Bucket</span> =
+<span class="kw">SWITCH</span>(
+    <span class="kw">TRUE</span>(),
+    zomato[Rating_Text] = <span class="str">"Excellent"</span>,  <span class="str">"Excellent"</span>,
+    zomato[Rating_Text] = <span class="str">"Very Good"</span>,  <span class="str">"Very Good"</span>,
+    zomato[Rating_Text] = <span class="str">"Good"</span>,       <span class="str">"Good"</span>,
+    zomato[Rating_Text] = <span class="str">"Average"</span>,    <span class="str">"Average"</span>,
+    zomato[Rating_Text] = <span class="str">"Poor"</span>,       <span class="str">"Poor"</span>,
+    <span class="str">"Unrated"</span>
+)</pre>
+          </div>
+          <div class="info-box tip"><span class="icon">💡</span><div>The "Not rated" text in the CSV becomes "Unrated" here — this is the label shown in the bar chart on Page 1. SWITCH(TRUE()) checks each condition top to bottom and uses the first one that is TRUE.</div></div>
+        </div>
+
+        <div class="dax-group">
+          <h4>2. Price_Category</h4>
+          <div class="dax-meta">
+            <span class="tag blue">Calculated Column</span>
+            <span class="tag orange">Table: zomato</span>
+            <span class="tag">Used in: Bar Chart (Page 2)</span>
+          </div>
+          <p><strong>Purpose:</strong> Converts the numeric Price_Range (1–4) into readable labels for the Price Category bar chart on Page 2.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Price_Category</span> =
+<span class="kw">SWITCH</span>(
+    zomato[Price_Range],
+    <span class="num">1</span>, <span class="str">"Low"</span>,
+    <span class="num">2</span>, <span class="str">"Medium"</span>,
+    <span class="num">3</span>, <span class="str">"High"</span>,
+    <span class="num">4</span>, <span class="str">"Premium"</span>,
+    <span class="str">"Unknown"</span>
+)</pre>
+          </div>
+        </div>
+
+        <h3>Measures</h3>
+        <p>To create a measure: Go to <em>Report</em> view → select the <em>zomato</em> table in Fields pane → <em>Table tools → New measure</em> → type the formula.</p>
+
+        <div class="dax-group">
+          <h4>3. Total_Restaurants</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Page 1</span>
+          </div>
+          <p><strong>Purpose:</strong> Counts total number of unique restaurants. Shown as the "Count of Restaurant ID" KPI card (displays as 9.551K).</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Total_Restaurants</span> = <span class="kw">DISTINCTCOUNT</span>(zomato[Restaurant ID])</pre>
+          </div>
+        </div>
+
+        <div class="dax-group">
+          <h4>4. Total_Cities</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Pages 1 &amp; 3</span>
+          </div>
+          <p><strong>Purpose:</strong> Counts distinct cities across all restaurants. Shown as "Total_Cities = 141" on the Executive Dashboard.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Total_Cities</span> = <span class="kw">DISTINCTCOUNT</span>(zomato[City])</pre>
+          </div>
+        </div>
+
+        <div class="dax-group">
+          <h4>5. Total_Countries</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Pages 1 &amp; 3</span>
+          </div>
+          <p><strong>Purpose:</strong> Counts distinct countries. Shown as "Total_Countries = 15".</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Total_Countries</span> = <span class="kw">DISTINCTCOUNT</span>(Country[Country_Name])</pre>
+          </div>
+        </div>
+
+        <div class="dax-group">
+          <h4>6. Total_Votes</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Page 1</span>
+          </div>
+          <p><strong>Purpose:</strong> Sums all vote counts across restaurants. Displays as "1M" on the Executive Dashboard.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Total_Votes</span> = <span class="kw">SUM</span>(zomato[Votes])</pre>
+          </div>
+        </div>
+
+        <div class="dax-group">
+          <h4>7. Avg_Votes</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Page 2</span>
+          </div>
+          <p><strong>Purpose:</strong> Calculates the average number of votes per restaurant. Shown as 156.91 on Page 2.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Avg_Votes</span> = <span class="kw">AVERAGE</span>(zomato[Votes])</pre>
+          </div>
+        </div>
+
+        <div class="dax-group">
+          <h4>8. Restaurants_Rated_4Plus</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Page 2</span>
+          </div>
+          <p><strong>Purpose:</strong> Counts restaurants with an Aggregate_Rating of 4 or higher. Shown as "1K" on Page 2.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Restaurants_Rated_4Plus</span> =
+<span class="kw">CALCULATE</span>(
+    <span class="kw">COUNT</span>(zomato[Restaurant ID]),
+    zomato[Aggregate_Rating] >= <span class="num">4</span>
+)</pre>
+          </div>
+          <div class="info-box tip"><span class="icon">💡</span><div>CALCULATE modifies the filter context. Here it applies an additional filter: only count restaurants where the Aggregate_Rating is 4 or above.</div></div>
+        </div>
+
+        <div class="dax-group">
+          <h4>9. Max_Votes</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Page 3</span>
+          </div>
+          <p><strong>Purpose:</strong> Returns the highest vote count among all restaurants. Shown as "11K" on Page 3.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Max_Votes</span> = <span class="kw">MAX</span>(zomato[Votes])</pre>
+          </div>
+        </div>
+
+        <div class="dax-group">
+          <h4>10. Avg_Price_Range</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Page 2</span>
+          </div>
+          <p><strong>Purpose:</strong> Calculates average price range score (1–4). Displays as 1.80 on Page 2.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Avg_Price_Range</span> = <span class="kw">AVERAGE</span>(zomato[Price_Range])</pre>
+          </div>
+        </div>
+
+        <div class="dax-group">
+          <h4>11. Count_Localities</h4>
+          <div class="dax-meta">
+            <span class="tag green">Measure</span>
+            <span class="tag">KPI Card — Page 3</span>
+          </div>
+          <p><strong>Purpose:</strong> Counts distinct localities. Shown as "9.551K" on the Geographical page (same number as restaurants since locality is fairly granular).</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">DAX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre><span class="fn">Count_Localities</span> = <span class="kw">DISTINCTCOUNT</span>(zomato[Locality])</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S6 — VISUALS -->
+    <div class="section" id="s5">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num" style="background:#1abc9c">06</div>
+          <div>
+            <div class="section-title">Visual Creation — Step by Step</div>
+            <div class="section-sub">Every visual across all 3 pages explained for beginners</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="info-box tip">
+          <span class="icon">💡</span>
+          <div><strong>How to add a visual:</strong> In Report view, click on a blank area of the canvas → choose a visual from the <em>Visualizations</em> pane → drag fields from the <em>Fields</em> pane into the wells (Axis, Values, Legend, etc.).</div>
+        </div>
+
+        <h3>Page 1 — Executive Dashboard Visuals</h3>
+
+        <!-- KPI Cards -->
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">KPI Cards (Row 1 — 3 cards)</span>
+            <span class="visual-type-badge">Card Visual</span>
+          </div>
+          <div class="visual-card-body">
+            <p>Insert 3 <strong>Card</strong> visuals side by side at the top of the page.</p>
+            <div class="field-row"><span class="field-label">Card 1 Field:</span><span class="tag">Sum of Aggregate_Rating</span><span style="font-size:12px;color:#555">→ drag <em>Aggregate_Rating</em> field, set aggregation to <em>Sum</em></span></div>
+            <div class="field-row"><span class="field-label">Card 2 Field:</span><span class="tag">Sum of Avg_Cost_for_Two</span><span style="font-size:12px;color:#555">→ drag <em>Avg_Cost_for_Two</em>, set to <em>Sum</em></span></div>
+            <div class="field-row"><span class="field-label">Card 3 Field:</span><span class="tag">Count of Restaurant ID</span><span style="font-size:12px;color:#555">→ drag <em>Restaurant ID</em>, set to <em>Count</em></span></div>
+            <hr class="divider">
+            <p><strong>Formatting:</strong> In Format pane → <em>Callout value</em>: font size 32, bold. <em>Category label</em>: font size 11. Add a thin red border or shadow to each card.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">KPI Cards (Row 2 — 3 cards)</span>
+            <span class="visual-type-badge">Card Visual</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Card 4 Field:</span><span class="tag">Total_Cities</span><span style="font-size:12px;color:#555">→ drag the measure you created</span></div>
+            <div class="field-row"><span class="field-label">Card 5 Field:</span><span class="tag">Total_Countries</span></div>
+            <div class="field-row"><span class="field-label">Card 6 Field:</span><span class="tag">Total_Votes</span></div>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Bar Chart — Count of Restaurants by Country</span>
+            <span class="visual-type-badge">Clustered Bar Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">Country[Country_Name]</span></div>
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p><strong>Sorting:</strong> Click the "…" menu on the visual → Sort descending by Count of Restaurant ID.<br>
+            <strong>Color:</strong> Set bar fill to the Zomato red (#E23744).<br>
+            <strong>Title:</strong> "Count of Restaurant ID by Country"</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Bar Chart — Restaurants by Rating Bucket</span>
+            <span class="visual-type-badge">Clustered Bar Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Rating_Bucket</span><span style="font-size:12px;color:#555">(calculated column)</span></div>
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p><strong>Sort order:</strong> Sort by Count descending. Expected order: Average → Unrated → Good → Very Good → Excellent → Poor.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Donut Chart — Online Delivery</span>
+            <span class="visual-type-badge">Donut Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Legend:</span><span class="tag">Has_Online_Delivery</span></div>
+            <div class="field-row"><span class="field-label">Values:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p><strong>Formatting:</strong> Enable <em>Detail labels</em> with "Percent of total" and value. Color: False = light pink, True = Zomato red. Title: "Count of Restaurant ID by Has Online delivery"</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Bar Chart — Restaurants by City (Top 5)</span>
+            <span class="visual-type-badge">Clustered Bar Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">City</span></div>
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p><strong>Filter:</strong> In the Filters pane for this visual → <em>City</em> → Top N filter → Top 5 by Count of Restaurant ID. Sort descending.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Slicers (Left Side Panel)</span>
+            <span class="visual-type-badge">Slicer</span>
+          </div>
+          <div class="visual-card-body">
+            <p>Add 3 Slicer visuals stacked vertically on the left side of the page:</p>
+            <div class="field-row"><span class="field-label">Slicer 1:</span><span class="tag">Country[Country_Name]</span><span style="font-size:12px;color:#555">— label: "Country"</span></div>
+            <div class="field-row"><span class="field-label">Slicer 2:</span><span class="tag">City</span><span style="font-size:12px;color:#555">— label: "City"</span></div>
+            <div class="field-row"><span class="field-label">Slicer 3:</span><span class="tag">Cuisines</span><span style="font-size:12px;color:#555">— label: "Cuisines"</span></div>
+            <p><strong>Style:</strong> In Format → <em>Slicer settings → Style</em> → choose <em>List</em>. Set background to Zomato orange (#F17A2F) for the slicer header.</p>
+          </div>
+        </div>
+
+        <h3>Page 2 — Customer &amp; Restaurant Insights Visuals</h3>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">KPI Cards (4 cards)</span>
+            <span class="visual-type-badge">Card Visual</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Card 1:</span><span class="tag">Sum of Aggregate_Rating</span><span style="font-size:12px;color:#555">→ 25.47K</span></div>
+            <div class="field-row"><span class="field-label">Card 2:</span><span class="tag">Avg_Price_Range</span><span style="font-size:12px;color:#555">→ 1.80</span></div>
+            <div class="field-row"><span class="field-label">Card 3:</span><span class="tag">Restaurants_Rated_4Plus</span><span style="font-size:12px;color:#555">→ 1K</span></div>
+            <div class="field-row"><span class="field-label">Card 4:</span><span class="tag">Avg_Votes</span><span style="font-size:12px;color:#555">→ 156.91</span></div>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Table — Restaurant List</span>
+            <span class="visual-type-badge">Table Visual</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Columns:</span><span class="tag">Restaurant Name</span><span class="tag">City</span><span class="tag">Country_Name</span></div>
+            <p><strong>Formatting:</strong> Enable alternating row colors. Set font size to 12. The table shows all restaurants and scrolls. Add a "Total" row by enabling it in Format → Column headers.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Treemap — Restaurants by Cuisine</span>
+            <span class="visual-type-badge">Treemap</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Category:</span><span class="tag">Cuisines</span></div>
+            <div class="field-row"><span class="field-label">Values:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p><strong>Note:</strong> Larger tiles = more restaurants with that cuisine. The treemap automatically assigns colors. Title: "Count of Restaurant ID by Cuisines"</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Scatter Plot — Cost vs Rating</span>
+            <span class="visual-type-badge">Scatter Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Sum of Avg_Cost_for_Two</span></div>
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">Aggregate_Rating</span></div>
+            <div class="field-row"><span class="field-label">Details:</span><span class="tag">Restaurant Name</span><span style="font-size:12px;color:#555">(one bubble per restaurant)</span></div>
+            <p><strong>Title:</strong> "Restaurant Cost va Rating" (match screenshot text). <strong>Color:</strong> Set bubble fill to Zomato red.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Donut Chart — Table Booking</span>
+            <span class="visual-type-badge">Donut Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Legend:</span><span class="tag">Has_Table_Booking</span></div>
+            <div class="field-row"><span class="field-label">Values:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p>Enable data labels with % and count. Title: "Count of Restaurant ID by Has Table booking"</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Bar Chart — Price Category</span>
+            <span class="visual-type-badge">Clustered Column Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Price_Category</span><span style="font-size:12px;color:#555">(calculated column)</span></div>
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p>Title: "Count of Restaurant ID by Price_Category". Sort by count descending. Expected: Low → Medium → High → Premium.</p>
+          </div>
+        </div>
+
+        <h3>Page 3 — Geographical &amp; Market Analysis Visuals</h3>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">KPI Cards (4 cards)</span>
+            <span class="visual-type-badge">Card Visual</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Card 1:</span><span class="tag">Average of Avg_Cost_for_Two</span><span style="font-size:12px;color:#555">→ 1.20K</span></div>
+            <div class="field-row"><span class="field-label">Card 2:</span><span class="tag">Count_Localities</span><span style="font-size:12px;color:#555">→ 9.551K</span></div>
+            <div class="field-row"><span class="field-label">Card 3:</span><span class="tag">Total_Countries</span><span style="font-size:12px;color:#555">→ 15</span></div>
+            <div class="field-row"><span class="field-label">Card 4:</span><span class="tag">Max_Votes</span><span style="font-size:12px;color:#555">→ 11K</span></div>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Map — Global Restaurant Distribution</span>
+            <span class="visual-type-badge">Map Visual (Bing Maps)</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="info-box warn"><span class="icon">⚠️</span><div>Make sure Longitude and Latitude data categories were set in Data view (Step in Data Model section). Also enable Map visuals in File → Options → Security → Enable map visuals.</div></div>
+            <div class="field-row"><span class="field-label">Location:</span><span class="tag">Longitude</span><span class="tag">Latitude</span></div>
+            <div class="field-row"><span class="field-label">Bubble Size:</span><span class="tag">Count of Restaurant ID</span></div>
+            <div class="field-row"><span class="field-label">Tooltip:</span><span class="tag">Country_Name</span><span class="tag">Count of Restaurant ID</span></div>
+            <p>Title: "Global Restaurant Distribution". Zoom out the map to show the world view as in the screenshot.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Table — Country Summary</span>
+            <span class="visual-type-badge">Table Visual</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Columns:</span><span class="tag">Sum of Aggregate_Rating</span><span class="tag">Sum of Avg_Cost_for_Two</span><span class="tag">Country_Name</span><span class="tag">Count of Restaurant ID</span><span class="tag">Sum of Votes</span></div>
+            <p>Enable <em>Totals</em> row. This table matches the country-level summary visible in the Page 3 screenshot.</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Bar Chart — Top Countries by Avg Rating</span>
+            <span class="visual-type-badge">Clustered Bar Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">Country_Name</span></div>
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Average of Aggregate_Rating</span></div>
+            <p>Apply a <em>Top N = 8</em> filter on Country_Name by Average of Aggregate_Rating. Sort descending. Title: "Top Countries by Average Rating".</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Bar Chart — Top Localities by Restaurant Count</span>
+            <span class="visual-type-badge">Clustered Bar Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">Locality</span></div>
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Count of Restaurant ID</span></div>
+            <p>Apply Top N = 8 filter on Locality by Count of Restaurant ID. Sort descending. Title: "Top Localities by Restaurant Count".</p>
+          </div>
+        </div>
+
+        <div class="visual-card">
+          <div class="visual-card-header">
+            <span style="font-weight:700; font-size:14px">Bar Chart — Average Cost by Country</span>
+            <span class="visual-type-badge">Clustered Bar Chart</span>
+          </div>
+          <div class="visual-card-body">
+            <div class="field-row"><span class="field-label">Y-Axis:</span><span class="tag">Country_Name</span></div>
+            <div class="field-row"><span class="field-label">X-Axis:</span><span class="tag">Average of Avg_Cost_for_Two</span></div>
+            <p>Sort descending by average cost. Title: "Average Cost by Country".</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S7 — DASHBOARD DESIGN -->
+    <div class="section" id="s6">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num" style="background:#6b6b6b">07</div>
+          <div>
+            <div class="section-title">Dashboard Design</div>
+            <div class="section-sub">Layout, formatting, branding, and professional finish</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <h3>Page Setup</h3>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n">1</div>
+            <div class="step-content"><h5>Canvas Background</h5><p>View → Page background → Set Color to a light orange <strong>#FDF0E6</strong> (Zomato's warm background) with Transparency 0%. This gives the warm salmon-orange feel matching the screenshots.</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">2</div>
+            <div class="step-content"><h5>Page Size</h5><p>View → Page view → choose <em>Fit to page</em>. Default 16:9 widescreen canvas works well.</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n">3</div>
+            <div class="step-content"><h5>Page Names</h5><p>Right-click each page tab at the bottom and rename them exactly: <strong>Executive Dashboard</strong>, <strong>Customer &amp; Resturant Insights</strong>, <strong>Geographical &amp; Market Analysis</strong>.</p></div>
+          </div>
+        </div>
+
+        <h3>Zomato Branding</h3>
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-n orange">1</div>
+            <div class="step-content"><h5>Logo</h5><p>Insert → Image → add the Zomato logo PNG to the top-left corner. Keep it on all pages. Add a red rectangle shape behind it as a background box.</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n orange">2</div>
+            <div class="step-content"><h5>Dashboard Title</h5><p>Insert → Text Box → type <strong>"Zomato Restaurant Analytics Dashboard"</strong>. Set font: Segoe UI, size 20, Bold, color Zomato Red (#E23744). Place at the top-center of the page.</p></div>
+          </div>
+          <div class="step-card">
+            <div class="step-n orange">3</div>
+            <div class="step-content"><h5>Color Palette</h5><p>Use consistently: <span class="tag" style="background:#ffe8ea">Red: #E23744</span> for primary bars/accent. <span class="tag orange">Orange: #F17A2F</span> for slicer headers. <span class="tag gray">White</span> for KPI card backgrounds. Light borders: #E8E3DD.</p></div>
+          </div>
+        </div>
+
+        <h3>KPI Card Formatting</h3>
+        <p>Select all 6 KPI cards on Page 1 together (Shift+Click) and apply these format settings together:</p>
+        <ul>
+          <li>Border → On, color = Red (#E23744), width = 2px</li>
+          <li>Background → White</li>
+          <li>Callout value → Font size 28–32, Bold</li>
+          <li>Category label → Font size 11, color = #6b6b6b</li>
+          <li>Shadow → On (subtle bottom shadow)</li>
+        </ul>
+
+        <h3>Consistent Chart Formatting (apply to all bar charts)</h3>
+        <ul>
+          <li>Bar color → Zomato Red #E23744</li>
+          <li>Title → Font size 13, Bold, left-aligned</li>
+          <li>Background → White with border</li>
+          <li>Gridlines → Light gray, dotted style</li>
+          <li>Data labels → Off (keep charts clean)</li>
+          <li>X-Axis labels → Font size 10</li>
+        </ul>
+
+        <h3>Slicer Formatting</h3>
+        <ul>
+          <li>Slicer header background → Zomato Orange #F17A2F</li>
+          <li>Slicer header text → White, Bold, font 13</li>
+          <li>Items background → White</li>
+          <li>Items font size → 12</li>
+          <li>Border → Light gray</li>
+        </ul>
+
+        <h3>Alignment Tips</h3>
+        <div class="info-box tip">
+          <span class="icon">💡</span>
+          <div>
+            Select multiple visuals with Shift+Click, then use <em>Format → Align</em> to perfectly align them. Use <em>Distribute horizontally</em> or <em>Distribute vertically</em> to space them evenly. This saves a lot of manual dragging.
+          </div>
+        </div>
+
+        <h3>Final Layout Arrangement Per Page</h3>
+        <table class="data-table">
+          <thead><tr><th>Page</th><th>Left Side</th><th>Top Area</th><th>Bottom Area</th></tr></thead>
+          <tbody>
+            <tr><td>Executive Dashboard</td><td>3 Slicers (Country, City, Cuisine)</td><td>6 KPI Cards in 2 rows</td><td>2 bar charts + donut + city bar chart</td></tr>
+            <tr><td>Customer Insights</td><td>3 Slicers (same as Page 1)</td><td>4 KPI Cards in 1 row</td><td>Table + Treemap (top half), Scatter + Donut + Price Bar (bottom half)</td></tr>
+            <tr><td>Geographical</td><td>(no slicers — full width)</td><td>4 KPI Cards in 1 row</td><td>Map + Country Table (top), 3 bar charts (bottom)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- S8 — TIMELINE -->
+    <div class="section" id="s7">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num">08</div>
+          <div>
+            <div class="section-title">3-Hour Workshop Timeline</div>
+            <div class="section-sub">Practical minute-by-minute schedule for the live session</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">0:00 – 0:10 (10 min)</div>
+            <div class="tl-title">Introduction &amp; Project Overview</div>
+            <div class="tl-body">Instructor walks through the final dashboard (all 3 pages). Students understand what they will build. Download dataset and open Power BI Desktop.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">0:10 – 0:20 (10 min)</div>
+            <div class="tl-title">Load Data &amp; Explore Dataset</div>
+            <div class="tl-body">Get Data → CSV. Preview the 9,551 rows and 21 columns. Instructor explains each column and its meaning. Click Transform Data.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">0:20 – 0:45 (25 min)</div>
+            <div class="tl-title">Power Query — All 8 Cleaning Steps</div>
+            <div class="tl-body">Remove 6 unnecessary columns → fill Cuisines nulls → set data types → rename columns → check duplicates → verify Yes/No columns → create Country lookup table. Click Close &amp; Apply.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot orange"></div>
+            <div class="tl-time">0:45 – 1:00 (15 min)</div>
+            <div class="tl-title">Data Model — Relationship &amp; Field Formatting</div>
+            <div class="tl-body">Go to Model view. Create the Many-to-One relationship between zomato[Country Code] and Country[Country_Code]. Set Longitude/Latitude data categories. Set City and Locality categories.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot orange"></div>
+            <div class="tl-time">1:00 – 1:30 (30 min)</div>
+            <div class="tl-title">DAX — Calculated Columns &amp; Measures</div>
+            <div class="tl-body">Create Rating_Bucket column → Price_Category column → Then create all 9 measures: Total_Restaurants, Total_Cities, Total_Countries, Total_Votes, Avg_Votes, Restaurants_Rated_4Plus, Max_Votes, Avg_Price_Range, Count_Localities. Test each in a card visual.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot green"></div>
+            <div class="tl-time">1:30 – 2:00 (30 min)</div>
+            <div class="tl-title">Build Page 1 — Executive Dashboard</div>
+            <div class="tl-body">Set canvas background. Add title text box and Zomato logo. Add 6 KPI cards (2 rows of 3). Add 3 slicers on the left. Add bar chart by Country. Add donut chart by Online Delivery. Add bar chart by City. Add bar chart by Rating Bucket. Format all visuals with red colour scheme.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot green"></div>
+            <div class="tl-time">2:00 – 2:20 (20 min)</div>
+            <div class="tl-title">Build Page 2 — Customer &amp; Restaurant Insights</div>
+            <div class="tl-body">New page → rename. Add 4 KPI cards. Add 3 slicers (copy from Page 1). Add restaurant table. Add treemap by cuisines. Add scatter chart (cost vs rating). Add donut by table booking. Add bar chart by price category. Apply formatting.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot blue"></div>
+            <div class="tl-time">2:20 – 2:40 (20 min)</div>
+            <div class="tl-title">Build Page 3 — Geographical &amp; Market Analysis</div>
+            <div class="tl-body">New page → rename. Add 4 KPI cards. Add Map visual with Lat/Long. Add country summary table. Add Top Countries by Avg Rating bar chart. Add Top Localities bar chart. Add Avg Cost by Country bar chart. Apply formatting.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot blue"></div>
+            <div class="tl-time">2:40 – 2:55 (15 min)</div>
+            <div class="tl-title">Dashboard Polish &amp; Alignment</div>
+            <div class="tl-body">Align all visuals using Format → Align tools. Apply consistent fonts, sizes, borders across all 3 pages. Rename page tabs. Test all slicers to ensure cross-filtering works. Remove any visual-level titles that look cluttered.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-time">2:55 – 3:00 (5 min)</div>
+            <div class="tl-title">Final Walkthrough &amp; Q&amp;A</div>
+            <div class="tl-body">Instructor demos the finished dashboard. Students click through slicers and filters to verify interactivity. Save the .pbix file. Questions and answers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S9 — CHECKLIST -->
+    <div class="section" id="s8">
+      <div class="section-header" onclick="toggle(this)">
+        <div class="section-header-left">
+          <div class="section-num orange">09</div>
+          <div>
+            <div class="section-title">Final Project Checklist</div>
+            <div class="section-sub">Click each item to mark it complete as you build</div>
+          </div>
+        </div>
+        <div class="section-toggle">▼</div>
+      </div>
+      <div class="section-body">
+        <h3>Data Loading &amp; Power Query</h3>
+        <ul class="checklist" id="cl1">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Loaded zomato.csv into Power BI</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Removed 6 unnecessary columns (Address, Locality Verbose, Is delivering now, Switch to order menu, Rating color, Currency)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Replaced 9 null values in Cuisines with "Not Available"</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Set correct data types for all 8 numeric columns</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Renamed 6 columns with cleaner names</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Checked for duplicate Restaurant IDs</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Verified Yes/No values in delivery and booking columns</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Created Country lookup table (15 rows) via Enter Data</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Clicked Close &amp; Apply</li>
+        </ul>
+
+        <h3>Data Model</h3>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Created Many-to-One relationship: zomato → Country on Country Code</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Set Longitude data category = Longitude</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Set Latitude data category = Latitude</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Set City and Locality data categories</li>
+        </ul>
+
+        <h3>DAX — Calculated Columns</h3>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Created Rating_Bucket calculated column (SWITCH on Rating_Text)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Created Price_Category calculated column (SWITCH on Price_Range 1–4)</li>
+        </ul>
+
+        <h3>DAX — Measures</h3>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Total_Restaurants (DISTINCTCOUNT)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Total_Cities (DISTINCTCOUNT)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Total_Countries (DISTINCTCOUNT)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Total_Votes (SUM)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Avg_Votes (AVERAGE)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Restaurants_Rated_4Plus (CALCULATE + COUNT)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Max_Votes (MAX)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Avg_Price_Range (AVERAGE)</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Count_Localities (DISTINCTCOUNT)</li>
+        </ul>
+
+        <h3>Page 1 — Executive Dashboard</h3>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Canvas background set to light orange</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Zomato logo and dashboard title added</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> 6 KPI cards (2 rows of 3) with correct measures</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> 3 Slicers: Country, City, Cuisines</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Bar chart: Restaurants by Country</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Bar chart: Restaurants by Rating Bucket</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Donut chart: Online Delivery split</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Bar chart: Top Cities by restaurant count</li>
+        </ul>
+
+        <h3>Page 2 — Customer &amp; Restaurant Insights</h3>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> 4 KPI cards: Aggregate Rating, Avg Price Range, Rated 4+, Avg Votes</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Restaurant Name/City/Country table</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Treemap: Count by Cuisines</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Scatter chart: Cost vs Rating</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Donut chart: Table Booking split</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Bar chart: Price Category</li>
+        </ul>
+
+        <h3>Page 3 — Geographical &amp; Market Analysis</h3>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> 4 KPI cards: Avg Cost, Localities, Countries, Max Votes</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Map visual with Lat/Long bubbles</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Country summary table</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Bar chart: Top Countries by Avg Rating</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Bar chart: Top Localities by Restaurant Count</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Bar chart: Average Cost by Country</li>
+        </ul>
+
+        <h3>Final Polish</h3>
+        <ul class="checklist">
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> All page tabs named correctly</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> All visuals aligned and evenly spaced</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Consistent red/orange color theme applied</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> Slicers cross-filter all visuals correctly</li>
+          <li><div class="check-box" onclick="toggleCheck(this)"></div> .pbix file saved</li>
+        </ul>
+
+        <div class="info-box tip" style="margin-top:24px">
+          <span class="icon">🎉</span>
+          <div><strong>Congratulations!</strong> If all boxes above are checked, you have successfully completed the full Zomato Power BI dashboard workshop. You can now recreate this project independently from scratch.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.section-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    header.classList.toggle('open', !isOpen);
+    arrow.classList.toggle('open', !isOpen);
+  }
+
+  // Open first section by default
+  document.querySelector('.section-body').classList.add('open');
+
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    // Auto-open the section
+    const section = el.closest ? el.closest('.section') : null;
+    if (section) {
+      const header = section.querySelector('.section-header');
+      const body = section.querySelector('.section-body');
+      const arrow = section.querySelector('.section-toggle');
+      if (body && !body.classList.contains('open')) {
+        body.classList.add('open');
+        header && header.classList.add('open');
+        arrow && arrow.classList.add('open');
+      }
+    }
+  }
+
+  function toggleCheck(box) {
+    box.classList.toggle('done');
+    box.textContent = box.classList.contains('done') ? '✓' : '';
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 2000);
+    });
+  }
+
+  // Close sidebar on outside click (mobile)
+  document.getElementById('main').addEventListener('click', function() {
+    const sidebar = document.getElementById('sidebar');
+    if (window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+      sidebar.classList.remove('open');
+    }
+  });
+</script>
+</body>
+</html>
